@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursos por carrera</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap');
+        :root {
+            --bg: linear-gradient(120deg, #052c45, #0ea5e9);
+            --panel: #f8fbff;
+            --accent: #0ea5e9;
+            --accent-2: #f97316;
+            --text: #0f172a;
+            --muted: #475569;
+            --stroke: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Manrope', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 32px 16px 48px;
+        }
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .title {
+            color: white;
+        }
+        .title h1 {
+            margin: 0;
+            letter-spacing: -0.6px;
+            font-size: 28px;
+        }
+        .title p {
+            margin: 6px 0 0;
+            color: rgba(255,255,255,0.82);
+        }
+        .panel {
+            background: var(--panel);
+            border-radius: 18px;
+            border: 1px solid var(--stroke);
+            padding: 22px;
+            box-shadow: 0 18px 38px rgba(14, 165, 233, 0.22);
+        }
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--muted);
+        }
+        input, select, button, a.button-link {
+            width: 100%;
+            border: 1px solid var(--stroke);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 15px;
+            background: white;
+            color: var(--text);
+            transition: box-shadow 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.26);
+        }
+        button, a.button-link {
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover, a.button-link:hover { transform: translateY(-1px); }
+        button:active, a.button-link:active { transform: translateY(0); }
+        a.button-link.secondary { background: white; color: var(--text); border: 1px solid var(--stroke); }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+        }
+        th {
+            font-weight: 700;
+            color: var(--muted);
+            border-bottom: 1px solid var(--stroke);
+        }
+        tr + tr td { border-top: 1px solid var(--stroke); }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: rgba(249, 115, 22, 0.12);
+            color: #9a3412;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .empty {
+            padding: 22px;
+            text-align: center;
+            color: var(--muted);
+            background: #f8fafc;
+            border: 1px dashed var(--stroke);
+            border-radius: 12px;
+        }
+        @media (max-width: 760px) {
+            .header { flex-direction: column; align-items: flex-start; }
+            .title h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title">
+            <h1>Cursos por carrera</h1>
+            <p>Filtra por nombre de carrera o elige una desde el combo.</p>
+        </div>
+        <div class="badge">
+            <span>&#9889;</span>
+            <span th:text="${#lists.size(cursos)} + ' cursos encontrados'">0 cursos</span>
+        </div>
+    </div>
+    <div class="panel">
+        <form th:action="@{/cursos}" method="get">
+            <div>
+                <label for="nombreCarrera">Nombre de la carrera</label>
+                <input id="nombreCarrera" name="nombreCarrera" type="text"
+                       placeholder="Ej. Sistemas"
+                       th:value="${nombreCarrera}">
+            </div>
+            <div>
+                <label for="carreraId">Combo de carreras</label>
+                <select id="carreraId" name="carreraId">
+                    <option value="">Todas</option>
+                    <option th:each="carrera : ${carreras}"
+                            th:value="${carrera.id}"
+                            th:selected="${carreraId} == carrera.id"
+                            th:text="${carrera.nombreCarrera}">
+                    </option>
+                </select>
+            </div>
+            <div>
+                <label>&nbsp;</label>
+                <button type="submit">Aplicar filtro</button>
+            </div>
+            <div>
+                <label>&nbsp;</label>
+                <a class="button-link secondary" th:href="@{/cursos}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="table-wrapper" th:if="${cursos != null and #lists.size(cursos) > 0}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Curso</th>
+                    <th>Ciclo</th>
+                    <th>Docente</th>
+                    <th>Carrera</th>
+                    <th>Facultad</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="curso : ${cursos}">
+                    <td th:text="${curso.nombreCurso}">Programacion Web</td>
+                    <td th:text="${curso.ciclo}">III</td>
+                    <td th:text="${curso.docente}">Docente</td>
+                    <td th:text="${curso.carrera.nombreCarrera}">Carrera</td>
+                    <td th:text="${curso.carrera.facultad}">Facultad</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${cursos == null or #lists.isEmpty(cursos)}">
+            No hay cursos para el filtro seleccionado.
+        </div>
+    </div>
+</div>
+</body>
+</html>
